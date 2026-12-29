@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>The Virus Desert 2</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <html lang="pt-BR">
+<head>
+  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Virus Desert 2</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="badge-moedas-fixo" class="painel" aria-live="polite">
+    <span>MOEDAS</span>
+    <strong id="hud-moedas">0</strong>
+    <small id="texto-bonus-venda">Multiplicador: 1x</small>
+  </div>
+
+  <div id="app-jogo">
+    <header id="hud-topo" class="painel">
+      <div id="hud-esquerda">
+        <div id="titulo-jogo">THE VIRUS DESERT 2</div>
+        <div id="bloco-progresso-global">
+          <span>Progresso Global</span>
+          <div class="barra-trilho">
+            <div id="barra-global-fill" class="barra-fill"></div>
+          </div>
+          <span id="texto-global-pct">0%</span>
+        </div>
+      </div>
+      <div id="hud-direita">
+        <button id="btn-abrir-som" type="button">Som</button>
+        <button id="btn-reiniciar" type="button" class="perigo">Reiniciar</button>
+      </div>
+    </header>
+
+    <main id="grade-principal">
+      <section id="painel-arena" class="painel">
+        <div id="arena-cabecalho">
+          <div id="info-chunk-topo">
+            <h1 id="titulo-sala">Sala 01 — Contenção</h1>
+            <div class="linha-chunk-status">
+              <span id="texto-restante-chunk">Chunk 1: 0/500 (0%)</span>
+              <div class="barra-trilho barra-chunk">
+                <div id="barra-chunk-fill" class="barra-fill chunk"></div>
+              </div>
+            </div>
+          </div>
+          <div id="status-buffs"></div>
+          <button id="btn-abrir-estatisticas" type="button">Estatísticas de Progresso</button>
+        </div>
+
+        <div id="arena-virus">
+          <div id="camada-efeitos"></div>
+        </div>
+
+        <div id="arena-rodape">
+  <div id="bloco-inventario">
+    <div class="linha-label">
+      <span>Inventário</span>
+      <span id="texto-inventario">0/35</span>
+    </div>
+    <div class="barra-trilho">
+      <div id="barra-inventario-fill" class="barra-fill inv"></div>
+    </div>
+  </div>
+  <button id="btn-lixeira" type="button">🗑️ Lixeira</button>
+</div>
+      </section>
+
+      <aside id="painel-loja" class="painel">
+        <div id="abas-loja">
+          <button class="aba-btn ativa" type="button" data-aba="aba-melhorias">Melhorias</button>
+          <button class="aba-btn" type="button" data-aba="aba-equipamentos">Equipamentos</button>
+          <button class="aba-btn" type="button" data-aba="aba-super-poderes">Super Poderes</button>
+        </div>
+        <div id="conteudo-loja">
+          <div id="aba-melhorias" class="aba-painel ativa"></div>
+          <div id="aba-equipamentos" class="aba-painel"></div>
+          <div id="aba-super-poderes" class="aba-painel"></div>
+        </div>
+      </aside>
+    </main>
+
+    <div id="modal-estatisticas-progresso" class="modal oculto" aria-hidden="true">
+      <div class="modal-conteudo painel">
+        <div class="modal-cabecalho">
+          <h2>Estatísticas de Progresso</h2>
+          <button id="btn-fechar-estatisticas" type="button">Fechar</button>
+        </div>
+        <div class="painel-titulo-linha">
+          <h2>Mapa de Chunks</h2>
+          <select id="seletor-sala"></select>
+        </div>
+        <div id="info-progresso-sala">
+          <div id="grade-mapa"></div>
+          <div id="resumo-estatisticas"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-som" class="modal oculto" aria-hidden="true">
+      <div class="modal-conteudo painel">
+        <div class="modal-cabecalho">
+          <h2>Áudio</h2>
+          <button id="btn-fechar-som" type="button">Fechar</button>
+        </div>
+        <div class="linha-controle">
+          <label for="controle-volume">Volume</label>
+          <input id="controle-volume" type="range" min="0" max="100" value="70" />
+          <button id="btn-mutar" type="button">Mutar</button>
+        </div>
+        <div class="linha-controle">
+          <span>Música ambiente</span>
+          <button id="btn-toggle-musica" type="button">Pausar Música</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button id="btn-adm-canto" type="button">ADM</button>
+
+  <div id="modal-adm" class="modal-adm-backdrop oculto" aria-hidden="true">
+    <div class="modal-adm-caixa">
+      <div class="modal-adm-topo">
+        <span>Painel ADM</span>
+        <button type="button" id="adm-fechar">X</button>
+      </div>
+      <div id="adm-bloqueio">
+        <div class="adm-login-row">
+          <input type="password" id="adm-senha" class="adm-senha-input" inputmode="numeric" placeholder="Senha" />
+          <button type="button" id="adm-entrar">Entrar</button>
+        </div>
+        <div id="adm-erro" class="adm-erro"></div>
+      </div>
+      <div id="adm-acoes" class="oculto">
+        <div class="adm-grade-acoes">
+          <button type="button" id="adm-moedas">+10.000 Moedas</button>
+          <button type="button" id="adm-chunk">Limpar Chunk</button>
+          <button type="button" id="adm-furia">Fúria +30s</button>
+          <button type="button" id="adm-sobrecarga">Robôs +30s</button>
+          <button type="button" id="adm-reciclar">Reciclar Tudo</button>
+          <button type="button" id="adm-robo">+1 Robô (Max 3)</button>
+          <button type="button" id="adm-vermelho">Spawn Vírus Vermelho</button>
+          <button type="button" id="adm-mult">+1x Mult</button>
+          <button type="button" id="adm-salvar">Salvar Agora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tutorial-backdrop"></div>
+  <div id="tutorial-balao-wrap" class="oculto">
+    <div class="tutorial-balao">
+      <span id="tutorial-texto"></span><span class="tutorial-cursor">|</span>
+      <div id="tutorial-contador" class="tutorial-contador oculto"></div>
+    </div>
+  </div>
+  <button type="button" id="btn-pular-tutorial" class="oculto">Pular tutorial</button>
+
+  <div id="tela-inicial">
+    <div class="tela-inicial-icone">☣</div>
+    <h1 class="tela-inicial-titulo">The Virus Desert 2</h1>
+    <p class="tela-inicial-sub">Clique, evolua seus equipamentos e limpe todas as salas.</p>
+    <button type="button" id="btn-iniciar-jogo">JOGAR</button>
+  </div>
+  
+  <div id="modal-jogador" class="modal-jogador oculto" aria-hidden="true">
+  <div class="modal-jogador-box">
+    <h3>Identificação</h3>
+    <p>Como você quer ser chamado na quarentena?</p>
+    <input id="input-nome-jogador" type="text" maxlength="20" placeholder="Seu nome" autocomplete="off" />
+    <button id="btn-confirmar-jogador" type="button">Entrar</button>
+  </div>
+</div>
+  
+  <button id="banner-jogador" class="banner-jogador oculto" type="button">
+  <div class="banner-jogador-topo">
+    <span id="banner-jogador-nome">Jogador</span>
+    <span id="banner-jogador-nivel">Nv.1</span>
+  </div>
+  <div class="banner-xp-barra">
+    <div id="banner-xp-fill" class="banner-xp-fill"></div>
+  </div>
+  <span id="banner-xp-texto" class="banner-xp-texto">0/100 XP</span>
+</button>
+
+<div id="modal-perfil" class="modal-perfil oculto" aria-hidden="true">
+  <div class="modal-perfil-box">
+    <div class="modal-perfil-header">
+      <h3 id="perfil-titulo">Perfil</h3>
+      <button id="btn-fechar-perfil" type="button">✕</button>
+    </div>
+    <div id="perfil-resumo" class="perfil-resumo"></div>
+    <div class="perfil-acoes">
+      <button id="btn-trocar-nome" type="button">Trocar nome</button>
+    </div>
+    <div class="perfil-conquistas-titulo">
+      <span>Conquistas</span>
+      <span id="perfil-conquistas-contador">0/100</span>
+    </div>
+    <div id="lista-conquistas" class="lista-conquistas"></div>
+  </div>
+</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
