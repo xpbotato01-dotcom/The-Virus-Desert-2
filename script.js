@@ -3045,3 +3045,30 @@ function mostrarExplicacaoVirus(titulo, texto) {
 })();
 
 estado.niveis.obra_lab = 25; sincronizarHUD()
+
+// ===== REINICIAR DE VERDADE E SAUDAÇÃO DEV =====
+(function () {
+  // Apaga tudo do jogo antes de recarregar
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#btn-reiniciar')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation(); // ignora os reinícios antigos
+    if (!window.confirm('Apagar todo o progresso e começar um save novo?')) return;
+    Object.keys(localStorage)
+      .filter((chave) => chave.startsWith('virus_'))
+      .forEach((chave) => localStorage.removeItem(chave));
+    sessionStorage.clear();
+    Storage.prototype.setItem = () => {}; // impede o auto-save de regravar o antigo
+    window.location.reload();
+  }, true);
+
+  // Saudação de dev, uma vez por abertura do jogo
+  const espera = setInterval(() => {
+    if (!jogoIniciado || !ehNomeDev()) return;
+    const nomeAberto = document.getElementById('modal-jogador')?.getAttribute('aria-hidden') === 'false';
+    if (nomeAberto || document.querySelector('.carta-fundo')) return;
+    clearInterval(espera);
+    admDesbloqueado = true;
+    mostrarBalaoMarco(`Acesso DEV liberado! Bem-vindo de volta, ${obterNomeExibicao()}. Painel ADM sem senha.`);
+  }, 500);
+})();
