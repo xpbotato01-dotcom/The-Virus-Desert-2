@@ -3070,3 +3070,32 @@ function mostrarExplicacaoVirus(titulo, texto) {
     mostrarBalaoMarco(`Acesso DEV liberado! Bem-vindo de volta, ${obterNomeExibicao()}. Painel ADM sem senha.`);
   }, 500);
 })();
+
+// ===== SAVE NOVO COMEÇA ZERADO =====
+(function () {
+  const saveNovo = () => !estado.renascimentos && !estado.chunkAtual && !estado.eliminadosChunk &&
+    estado.progressoSalas.every((s) => !s.chunkAtual && !s.eliminadosChunk);
+
+  function limpar() {
+    if (!saveNovo()) return;
+    Object.keys(estado.niveis)
+      .filter((chave) => chave.startsWith('obra_'))
+      .forEach((chave) => delete estado.niveis[chave]);
+    estado.moedas = 0;
+    estado.totalCliques = 0;
+    estado.conquistasFeitas = [];
+    estado.upgrades = { cursor: 0, obras: {}, vistos: [] };
+    sobraObras = 0;
+  }
+
+  const hud = sincronizarHUD;
+  sincronizarHUD = function () {
+    limpar();
+    hud();
+  };
+
+  limpar();
+  renderizarLoja(true);
+  sincronizarHUD();
+  salvarJogoSeguro();
+})();
