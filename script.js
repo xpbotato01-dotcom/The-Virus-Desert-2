@@ -3044,8 +3044,6 @@ function mostrarExplicacaoVirus(titulo, texto) {
   salvarJogoSeguro();
 })();
 
-estado.niveis.obra_lab = 25; sincronizarHUD()
-
 // ===== REINICIAR DE VERDADE E SAUDAÇÃO DEV =====
 (function () {
   // Apaga tudo do jogo antes de recarregar
