@@ -3099,3 +3099,22 @@ function mostrarExplicacaoVirus(titulo, texto) {
   sincronizarHUD();
   salvarJogoSeguro();
 })();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      const reg = await navigator.serviceWorker.register("./sw.js");
+      reg.addEventListener("updatefound", () => {
+        const worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener("statechange", () => {
+          if (worker.state === "installed" && navigator.serviceWorker.controller) {
+            console.info("Nova versão disponível — recarregue para aplicar.");
+          }
+        });
+      });
+    } catch (err) {
+      console.error("Falha ao registrar Service Worker:", err);
+    }
+  });
+}
