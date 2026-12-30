@@ -3118,3 +3118,153 @@ if ("serviceWorker" in navigator) {
     }
   });
 }
+
+// ===== MISSÕES, NOTIFICAÇÕES, MULTIPLICADORES E ROBÔS =====
+(function () {
+  // ----- 1. Multiplicador por construção: 1x, 1,05x, 1,10x ... 1,70x -----
+  OBRAS.forEach((o, i) => { o[3] = Math.round(o[3] * (1 + i * 0.05) * 1000) / 1000; });
+
+  // ----- 2. Conquistas (cerca de 210) -----
+  const lista = [];
+  const grupo = (id, nome, texto, metas, valor) => metas.forEach((meta, i) => {
+    const d = (i + 1) / metas.length; // dificuldade de 0 a 1
+    lista.push({ id: `m_${id}_${meta}`, nome: `${nome} ${i + 1}`, desc: texto.replace('#', meta.toLocaleString('pt-BR')),
+      meta, valor, d, checar: () => valor() >= meta,
+      premioMoedas: Math.round(5 + 395 * d * d), premioXp: 5 + Math.round(35 * d) });
+  });
+  const total = () => OBRAS.reduce((s, [id]) => s + getNivel(`obra_${id}`), 0);
+  const comprados = () => (estado.upgrades?.cursor || 0) +
+    Object.values(estado.upgrades?.obras || {}).reduce((s, v) => s + v, 0);
+
+  grupo('clique', 'Dedo', 'Clique # vezes na arena',
+    [1, 10, 50, 100, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 100000],
+    () => estado.totalCliques);
+  grupo('venda', 'Comerciante', 'Venda na lixeira # vezes',
+    [1, 5, 10, 25, 50, 75, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000], () => estado.totalVendas);
+  grupo('cheio', 'Lote cheio', 'Venda com o inventário cheio # vezes',
+    [1, 5, 10, 25, 50, 100, 150, 200, 300, 500], () => getNivel('cheias'));
+  grupo('tempo', 'Plantão', 'Jogue por # minutos no total',
+    [1, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 420, 600, 900, 1200, 1800, 3000],
+    () => Math.floor(tempoJogadoMs / 60000));
+  grupo('chunk', 'Faxina', 'Chegue ao chunk #',
+    [2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 20, 25, 30, 35, 40, 50, 60, 75, 100, 150], () => maiorChunkAlcanco() + 1);
+  grupo('obras', 'Cidade', 'Tenha # construções no total',
+    [1, 3, 5, 10, 15, 20, 30, 40, 50, 75, 100, 150, 200, 300, 400], total);
+  OBRAS.forEach(([id, nome]) => grupo(id, nome, `Tenha # de ${nome}`, [1, 10, 25, 50], () => getNivel(`obra_${id}`)));
+  grupo('renda', 'Renda', 'Alcance # moedas por segundo',
+    [1, 5, 10, 25, 50, 100, 250, 500, 1000, 5000], () => rendaObrasPorSeg());
+  grupo('up', 'Inventor', 'Compre # upgrades', [1, 3, 5, 10, 15, 25], comprados);
+  grupo('mochila', 'Mochileiro', 'Melhore a mochila até o nível #', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], () => getNivel('mochila'));
+  grupo('oficina', 'Oficina', 'Melhore os robôs # vezes', [1, 5, 10, 20, 30],
+    () => ['velocidade', 'carga', 'descarga', 'eficiencia'].reduce((s, k) => s + getNivel(`robo_${k}`), 0));
+  grupo('raro', 'Caçador', 'Colete # vírus especiais', [1, 5, 10, 25, 50, 100, 250, 500], () => estado.totalVariaveis);
+  grupo('sala', 'Explorador', 'Libere a sala #', [2, 3, 5, 7, 10],
+    () => NOMES_SALAS.filter((_, i) => salaDesbloqueada(i)).length);
+  grupo('asc', 'Fênix', 'Ascenda # vezes', [1, 3, 5], () => estado.renascimentos);
+  grupo('robo', 'Equipe', 'Tenha # robôs', [1, 3], () => getNivel('robo'));
+  grupo('mexer', 'Quem mandou mexer', 'Sobrecarregue um robô', [1], () => getNivel('sobrecargas'));
+  Object.assign(lista[lista.length - 1], { nome: 'Quem mandou mexer', d: 0.15, premioMoedas: 25 });
+
+  lista.sort((a, b) => a.d - b.d); // da mais fácil para a mais difícil
+  CONQUISTAS.splice(0, CONQUISTAS.length, ...lista);
+  estado.conquistasFeitas = estado.conquistasFeitas.filter((id) => id.startsWith('m_'));
+  if (!estado.niveis.conq200) { // o que você já fez é marcado sem pagar de novo
+    estado.niveis.conq200 = 1;
+    lista.filter((q) => q.checar()).forEach((q) => estado.conquistasFeitas.push(q.id));
+  }
+
+  // ----- 3. Card da missão atual -----
+  const card = criarElemento('div', ['oculto']);
+  card.style.cssText = 'position:fixed; left:8px; top:50%; width:180px; z-index:40; padding:10px; border-radius:10px; ' +
+    'background:rgba(15,23,42,.65); border:1px solid rgba(56,189,248,.35); font-size:12px; pointer-events:none;';
+  const texto = criarElemento('div');
+  const barra = criarElemento('progress');
+  barra.style.cssText = 'width:100%; height:6px; accent-color:#22c55e;';
+  const conta = criarElemento('small');
+  card.append(criarElemento('strong', [], '🎯 MISSÃO'), texto, barra, conta);
+  document.body.appendChild(card);
+
+  // ----- 4. Bolinha de notificação nas abas -----
+  const vistos = new Map();
+  function notificar() {
+    document.querySelectorAll('.aba-btn').forEach((aba) => {
+      const painel = aba.dataset.aba ? document.getElementById(aba.dataset.aba) : document.getElementById('aba-upgrades');
+      if (!painel) return;
+      const agora = [];
+      painel.querySelectorAll('button').forEach((b) => {
+        const nome = b.querySelector('span')?.textContent;
+        if (!b.closest('.bloqueado-chunk')) agora.push(`${nome}!`);
+        if (!b.disabled) agora.push(`${nome}$`);
+      });
+      let antes = vistos.get(aba);
+      if (!antes || aba.classList.contains('ativa')) antes = agora;
+      else antes = antes.filter((k) => agora.includes(k));
+      vistos.set(aba, antes);
+      aba.classList.toggle('novidade', agora.some((k) => !antes.includes(k)));
+    });
+  }
+
+  setInterval(() => {
+    if (!jogoIniciado) return;
+    notificar();
+    const q = CONQUISTAS.find((c) => !estado.conquistasFeitas.includes(c.id));
+    card.classList.toggle('oculto', !q || tutorialAtivo);
+    if (!q) return;
+    texto.textContent = q.desc;
+    barra.max = q.meta;
+    barra.value = Math.min(q.meta, q.valor());
+    conta.textContent = `${Math.floor(barra.value)}/${q.meta} · +${q.premioMoedas} moedas`;
+  }, 500);
+
+  // ----- 5. Robôs: recarga do turbo e sobrecarga -----
+  el.arenaVirus.addEventListener('pointerdown', (e) => {
+    const s = spritesAtivos.find((r) => r.node.contains(e.target));
+    if (!s) return;
+    e.stopPropagation(); // substitui o clique antigo
+    const agora = performance.now();
+    if (agora < (s.sobreAte || 0)) return;
+    s.cliques = agora - (s.toque || 0) < 600 ? s.cliques + 1 : 1;
+    s.toque = agora;
+    if (s.cliques >= 5) {
+      s.cliques = 0;
+      s.turboAte = 0;
+      s.sobreAte = s.pausa = agora + 15000;
+      estado.niveis.sobrecargas = getNivel('sobrecargas') + 1;
+      checarConquistas();
+    } else if (s.cliques === 2 && agora >= (s.cdAte || 0)) {
+      s.turboAte = agora + 10000;
+      s.cdAte = agora + 30000;
+      s.pausa = 0;
+    }
+  }, true);
+
+  setInterval(() => {
+    const agora = performance.now();
+    spritesAtivos.forEach((s) => {
+      if (!s.anel) {
+        s.anel = criarElemento('i');
+        s.anel.style.cssText = 'position:absolute; top:-32px; left:10px; width:13px; height:13px; border-radius:50%;';
+        s.node.appendChild(s.anel);
+      }
+      const resta = Math.max(0, (s.cdAte || 0) - agora) / 30000;
+      s.anel.style.background = resta ? `conic-gradient(#facc15 ${resta * 360}deg, #1e293b 0)` : '#22c55e';
+      s.node.classList.toggle('sobrecarga', agora < (s.sobreAte || 0));
+    });
+  }, 100);
+
+  const css = document.createElement('style');
+  css.textContent = `
+    .aba-btn { position:relative; }
+    .aba-btn.novidade::after { content:''; position:absolute; top:-3px; right:-3px; width:10px; height:10px;
+      border-radius:50%; background:#ef4444; }
+    .ferramenta-sprite.robo.sobrecarga { background:#475569 !important; box-shadow:0 0 16px #ef4444 !important; }
+    .sobrecarga > span { display:inline-block; animation:tremer .15s infinite alternate; }
+    .sobrecarga::after { content:'💫'; position:absolute; right:-10px; bottom:-8px; }
+    @keyframes tremer { from { transform:rotate(-30deg); } to { transform:rotate(30deg); } }
+  `;
+  document.head.appendChild(css);
+
+  renderizarLoja(true);
+  sincronizarHUD();
+  salvarJogoSeguro();
+})();
